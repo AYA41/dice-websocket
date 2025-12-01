@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dice Roller – Мультиплеер</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #2b2b3d;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎲 Добро пожаловать!</h2>
+
+    <h3>Создать комнату</h3>
+    <input id="create-name" placeholder="Ваш ник">
+    <button onclick="createRoom()">Создать</button>
+
+    <hr>
+
+    <h3>Присоединиться к комнате</h3>
+    <input id="join-name" placeholder="Ваш ник">
+    <input id="join-room" placeholder="ID комнаты">
+    <button onclick="joinRoom()">Войти</button>
+</div>
+
+<script>
+    function createRoom() {
+        const name = document.getElementById("create-name").value;
+        if (!name) return alert("Введите ник");
+        window.location.href = "/create-room?name=" + encodeURIComponent(name);
+    }
+
+    function joinRoom() {
+        const name = document.getElementById("join-name").value;
+        const room = document.getElementById("join-room").value;
+        if (!name) return alert("Введите ник");
+        if (!room) return alert("Введите ID комнаты");
+        window.location.href = "/room?room=" + room + "&name=" + encodeURIComponent(name);
+    }
+</script>
+
+</body>
+</html>

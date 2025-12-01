@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Об авторах</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #2b2b3d;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Об авторах</h1>
+    <p>Команда разработчиков: Ая, Максим, Ирина.</p>
+    <a th:href="@{/}">← Назад</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+com\example\aya\dice_roller_websocket\config\WebSocketConfig.class
+com\example\aya\dice_roller_websocket\controller\HomeController.class
+com\example\aya\dice_roller_websocket\config\GameSocketHandler.class
+com\example\aya\dice_roller_websocket\DiceRollerWebsocketApplication.class
+com\example\aya\dice_roller_websocket\util\DiceService.class
+com\example\aya\dice_roller_websocket\model\Room.class
+com\example\aya\dice_roller_websocket\service\RoomService.class
+com\example\aya\dice_roller_websocket\controller\DicePageController.class
+com\example\aya\dice_roller_websocket\controller\RoomPageController.class

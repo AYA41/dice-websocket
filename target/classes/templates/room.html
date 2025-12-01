@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Игровая комната</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .container { display: flex; height: 100vh; font-family: 'Segoe UI', sans-serif; }
+        .left-panel {
+            width: 40%;
+            padding: 20px;
+            background-color: #2b2b3d;
+            box-sizing: border-box;
+            border-right: 2px solid #444;
+            display: flex;
+            flex-direction: column;
+        }
+        .right-panel {
+            width: 60%;
+            padding: 20px;
+            background-color: #252535;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        h2, h3 { margin: 10px 0; }
+        label { margin-top: 10px; display: block; }
+        #dice-animation {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+            min-height: 30px;
+            color: #4CAF50;
+        }
+        #log {
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left-panel">
+        <h2>Комната: <span id="room-id"></span></h2>
+        <h3>Вы вошли как: <span id="user-name"></span></h3>
+        <button id="connect-btn" onclick="connect()">Войти</button>
+
+        <hr>
+
+        <label>Тип кубика:</label>
+        <select id="dice">
+            <option value="4">d4</option>
+            <option value="6" selected>d6</option>
+            <option value="10">d10</option>
+            <option value="20">d20</option>
+            <option value="100">d100</option>
+        </select>
+
+        <label>Количество кубиков:</label>
+        <input id="count" type="number" value="1" min="1" max="10">
+
+        <button onclick="roll()">Бросить</button>
+
+        <div id="dice-animation"></div>
+    </div>
+
+    <div class="right-panel">
+        <h2>История бросков</h2>
+        <pre id="log"></pre>
+    </div>
+</div>
+
+<script>
+    let socket;
+    let roomId = new URLSearchParams(window.location.search).get("room");
+    let name = new URLSearchParams(window.location.search).get("name");
+
+    document.getElementById("room-id").innerText = roomId ?? "(нет id!)";
+
+    function connect() {
+        document.getElementById("user-name").innerText = name;
+        document.getElementById("connect-btn").disabled = true;
+        document.getElementById("connect-btn").innerText = "Подключение...";
+
+        socket = new WebSocket("ws://localhost:8080/ws");
+
+        socket.onopen = () => {
+            socket.send(JSON.stringify({ type: "join", room: roomId, name: name }));
+            document.getElementById("connect-btn").innerText = "Вы в комнате";
+        };
+
+        socket.onmessage = (msg) => {
+            const data = JSON.parse(msg.data);
+            if (data.type === "roll") animateDice(data.text);
+        };
+
+    }
+
+    function roll() {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            alert("Вы не подключены к комнате! Сначала нажмите 'Войти'.");
+            return;
+        }
+
+        socket.send(JSON.stringify({
+            type: "roll",
+            room: roomId,
+            name: name,
+            dice: Number(document.getElementById("dice").value),
+            count: Number(document.getElementById("count").value)
+        }));
+    }
+
+    // Добавляем в историю
+    function addLog(text) {
+        const log = document.getElementById("log");
+        log.textContent += text + "\n";
+        log.scrollTop = log.scrollHeight;
+    }
+
+    // Анимация броска кубиков
+    function animateDice(text) {
+        const anim = document.getElementById("dice-animation");
+        const count = Number(document.getElementById("count").value);
+        const max = Number(document.getElementById("dice").value);
+
+        let frames = 12; // количество "прыжков"
+        let interval = 50;
+        let i = 0;
+
+        const intervalId = setInterval(() => {
+            // генерируем случайные числа для анимации
+            const tempRolls = Array(count).fill(0).map(() => Math.floor(Math.random() * max) + 1);
+            anim.innerText = tempRolls.join(", ");
+            i++;
+            if (i >= frames) {
+                clearInterval(intervalId);
+                anim.innerText = text; // выводим финальный результат
+                addLog(text);
+            }
+        }, interval);
+    }
+
+</script>
+
+</body>
+</html>
